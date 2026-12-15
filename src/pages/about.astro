@@ -1,29 +1,76 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CATEGORIES, CATEGORY_KEYS } from '../consts';
+import { PROFILE } from '../data/profile';
 ---
 
-<BaseLayout title="소개 | console.log(history)" description="console.log(history)와 글쓴이에 대하여.">
+<BaseLayout title="소개 | console.log(history)" description={`${PROFILE.name}, ${PROFILE.headline}. console.log(history)와 글쓴이에 대하여.`}>
 	<main>
-		<h1>소개</h1>
-		<p>
-			개발과 투자, 두 갈래를 한곳에 기록합니다. 읽고 만들고 판단한 것을 나중의 내가 다시 꺼내
-			볼 수 있는 형태로 남기는 것이 목적입니다.
-		</p>
+		<!-- 카드나 타임라인 없이 글로만 둔다. 상세 포트폴리오는 따로 작성 중이다. -->
+		<header class="author">
+			<h1>{PROFILE.name}</h1>
+			<p class="headline">{PROFILE.headline}</p>
+		</header>
 
-		<h2>두 갈래</h2>
-		<ul>
-			{CATEGORY_KEYS.map((category) => (
-				<li>
-					<a href={`/${category}/`}>{CATEGORIES[category].label}</a> — {CATEGORIES[category].description}
-				</li>
-			))}
-		</ul>
+		<div class="prose">
+			{
+				PROFILE.work.map((paragraph) => (
+					<p>
+						{paragraph.split('\n').map((line, i) => (
+							<>
+								{i > 0 && <br />}
+								{line}
+							</>
+						))}
+					</p>
+				))
+			}
+		</div>
 
-		<h2>투자 글에 대하여</h2>
-		<p>
-			투자 카테고리의 모든 글은 개인의 의견이며 투자 권유가 아닙니다. 특정 종목의 매수·매도를
-			권하지 않으며, 모든 투자 판단과 그 책임은 투자자 본인에게 있습니다.
-		</p>
+		<div class="roles">
+			{
+				PROFILE.roles.map((role) => (
+					<section>
+						<h3>{role.title}</h3>
+						<p>{role.description}</p>
+					</section>
+				))
+			}
+		</div>
+
+		<h2>관심사</h2>
+		<div class="prose">
+			{PROFILE.interests.map((paragraph) => <p>{paragraph}</p>)}
+		</div>
 	</main>
 </BaseLayout>
+
+<style>
+	.author {
+		margin-bottom: var(--space-2);
+		padding-bottom: var(--space-1);
+		border-bottom: 1px solid var(--fg);
+	}
+	.author h1 {
+		margin: 0;
+	}
+	.headline {
+		margin: 4px 0 0;
+		color: var(--muted);
+	}
+	.prose p {
+		margin: 0 0 var(--space-1);
+	}
+	.roles section {
+		margin-bottom: var(--space-1);
+	}
+	.roles h3 {
+		margin: 0 0 4px;
+		font-size: 1rem;
+	}
+	.roles p {
+		margin: 0;
+	}
+	h2 {
+		font-size: 1.1rem;
+	}
+</style>
