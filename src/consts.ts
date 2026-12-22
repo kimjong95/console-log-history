@@ -7,15 +7,15 @@ export const SITE_DESCRIPTION = '개발과 투자, 그리고 그 밖의 기록.'
 export const CATEGORIES = {
 	dev: {
 		label: 'console.log(dev)',
-		description: '만들면서 막힌 지점과 그걸 푼 방법.',
+		description: '개발자로서의 기록',
 	},
 	invest: {
 		label: 'console.log(invest)',
-		description: '기업과 거시 지표를 읽고 남기는 판단의 기록.',
+		description: '투자자로서의 기록',
 	},
 	others: {
 		label: 'console.log(others)',
-		description: '개발도 투자도 아닌, 그 밖의 기록.',
+		description: '인간 김종현의 기록',
 	},
 } as const;
 
