@@ -3,6 +3,7 @@ import CategoryCard from '../components/CategoryCard.astro';
 import PostList from '../components/PostList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CARD_PREVIEW_COUNT, CATEGORY_KEYS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { PROFILE } from '../data/profile';
 import { getPublishedPosts } from '../lib/posts';
 
 const allPosts = await getPublishedPosts();
@@ -17,7 +18,7 @@ const previewed = new Set(cards.flatMap((card) => card.posts.map((post) => post.
 const rest = allPosts.filter((post) => !previewed.has(post.id));
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<BaseLayout title={SITE_TITLE} description={`${PROFILE.name}, ${PROFILE.headline}. ${SITE_DESCRIPTION}`}>
 	<main>
 		<section class="hero">
 			<h1>{SITE_TITLE}</h1>
