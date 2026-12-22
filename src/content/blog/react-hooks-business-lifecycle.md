@@ -199,7 +199,7 @@ export class PaymentService {
 }
 ```
 
-실제 HTTP 호출은 인터페이스를 구현하는 어댑터가 맡는다. 둘을 연결하는 일은 결제 모듈이 자기 입구(`payment/index.ts`)에서 직접 한다.
+실제 HTTP 호출은 인터페이스를 구현하는 어댑터가 맡는다. 둘을 연결하는 일은 결제 모듈이 자기 모듈의 facade(`payment/index.ts`)에서 직접 한다.
 
 ```ts
 // payment/httpPaymentRepository.ts (어댑터)
@@ -224,7 +224,7 @@ export const httpPaymentRepository: PaymentRepository = {
 ```
 
 ```ts
-// payment/index.ts (결제 모듈의 입구)
+// payment/index.ts (결제 모듈의 facade)
 import { PaymentService } from './PaymentService';
 import { httpPaymentRepository } from './httpPaymentRepository';
 
@@ -242,8 +242,7 @@ import { useNavigate } from 'react-router';
 import { Button } from '../ui/Button';
 import { useUser } from '../user/useUser';
 import { useCart } from '../cart/useCart';
-import { createPaymentService } from '../payment';
-import type { PaymentService } from '../payment/PaymentService';
+import { createPaymentService, type PaymentService } from '../payment';
 
 function usePaymentStatus(service: PaymentService) {
   return useSyncExternalStore(service.subscribe, service.getSnapshot);
@@ -293,7 +292,18 @@ function PaymentForm({ service, loaded }: { service: PaymentService; loaded: Pro
 
 이제 결제의 상태와 생명주기는 `PaymentService`가 소유한다. 페이지가 언마운트되어도 결제는 끝까지 진행되고, 그 결과는 서버에 남는다.
 
-페이지는 주문번호로 `PaymentService`를 만들고 서버 결과를 받을 때까지 기다린다. 그다음 사용자와 장바구니를 `PaymentService`에 넘기고, 결제 상태를 구독해 UI에 연결하고, 완료 후 이동 같은 화면 정책을 정한다. `PaymentService`는 이 값들을 직접 찾지 않고 받은 것만 쓴다.
+페이지가 하는 일은 네 가지다.
+
+1. 주문번호로 `PaymentService`를 만들고 서버 결과를 받을 때까지 기다린다.
+2. 사용자와 장바구니를 `PaymentService`에 넘긴다. `PaymentService`는 이 값들을 직접 찾지 않고 받은 것만 쓴다.
+3. 결제 상태를 구독해 UI에 연결한다.
+4. 완료 후 이동 같은 화면 정책을 정한다.
+
+- **시작 상태:** 페이지는 들어올 때마다 주문번호로 새 인스턴스를 만들고, `load()`로 서버에 그 주문의 결제 결과를 물어 시작 상태를 정한다. 같은 주문으로 다시 들어왔을 때 이미 성공했다면 완료 페이지로 넘어가고, 실패했다면 실패한 상태를 보여 준다. 다른 주문이면 `idle`에서 시작한다.
+- **기다리는 동안:** 결과가 오기 전까지는 `Suspense`가 결제 버튼 대신 로딩 문구를 보여 주니, 응답 전에 결제를 누를 수도 없다. 조회가 실패하면 가까운 Error Boundary가 맡는다.
+- **컴포넌트를 둘로 나눈 이유:** 인스턴스를 만드는 `PaymentPage`와 기다리는 `PaymentForm`을 나눈 것은, 기다리는 동안 인스턴스가 다시 만들어지지 않게 하기 위해서다.
+
+그래서 페이지는 상태만 보고 이동하면 되고, 따로 기억하거나 초기화할 것이 없다.
 
 결제를 쓰는 화면이나 다른 앱은 따로 조립할 필요 없이 `createPaymentService(orderId)`로 만들어 쓰면 되고, 결제 모듈은 그 자체로 완결된다. 그러면서도 `PaymentService` 클래스는 인터페이스만 받으니, 테스트에서는 가짜 저장소를 넣어 React 없이 결제 규칙만 검증할 수 있다.
 
@@ -312,8 +322,6 @@ test('결제가 성공하면 영수증 번호를 상태로 남긴다', async () 
   expect(service.getSnapshot()).toEqual({ type: 'succeeded', receiptId: 'r-1' });
 });
 ```
-
-페이지는 들어올 때마다 주문번호로 새 인스턴스를 만들고, `load()`로 서버에 그 주문의 결제 결과를 물어 시작 상태를 정한다. 같은 주문으로 다시 들어왔을 때 이미 성공했다면 완료 페이지로 넘어가고, 실패했다면 실패한 상태를 보여 준다. 다른 주문이면 `idle`에서 시작한다. 결과가 오기 전까지는 `Suspense`가 결제 버튼 대신 로딩 문구를 보여 주니, 응답 전에 결제를 누를 수도 없다. 조회가 실패하면 가까운 Error Boundary가 맡는다. 인스턴스를 만드는 `PaymentPage`와 기다리는 `PaymentForm`을 나눈 것은, 기다리는 동안 인스턴스가 다시 만들어지지 않게 하기 위해서다. 그래서 페이지는 상태만 보고 이동하면 되고, 따로 기억하거나 초기화할 것이 없다.
 
 ## 상태 관리도 React의 책임일까
 
@@ -433,3 +441,5 @@ export class PaymentService extends StatefulService<PaymentStatus> {
 비즈니스가 언제 시작되고 언제 끝나는지를 컴포넌트가 아니라 비즈니스 스스로 정하게 하는 것. 프론트엔드가 서버의 결과를 그리던 시절을 지나 독립적인 애플리케이션이 된 지금, 필요한 분리는 그것이라고 생각한다.
 
 다음 글에서는 시야를 넓혀서, MVC, MVVM, Flux, Hooks 같은 패턴이 각각 어디까지 책임지는지, 그리고 이 패턴들의 적용 범위를 어떻게 다시 정할 수 있는지 이야기해 보려 한다.
+
+![손으로 쓴 이 글의 초고](./images/react-hooks-05-handwritten-draft.jpg)
