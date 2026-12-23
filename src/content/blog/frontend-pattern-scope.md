@@ -1,9 +1,8 @@
 ---
 title: "우리에게 아키텍처적 사고가 필요한 이유"
-description: "MVC, MVVM, Flux, Hooks는 서로 다른 수준의 문제를 푼다. 패턴의 적용 범위를 다시 정하고, 늘어나는 복잡성을 계속 통제하는 아키텍처적 사고를 정리한다."
-pubDate: "2026-12-23"
+description: "패턴과 아키텍처는 서비스가 성장하며 생기는 복잡성을 통제하는 도구다. 지금 마주한 복잡성이 어느 수준의 문제인지 알아보고, 필요한 만큼 조합하는 아키텍처적 사고를 정리한다."
+pubDate: "2026-12-24"
 category: "dev"
-draft: true
 ---
 
 > 아키텍처 사고는 아키텍트의 눈, 즉 아키텍처 관점으로 사물을 바라보는 것이다.
@@ -29,7 +28,7 @@ draft: true
 
 ![Flux: Action, Dispatcher, Store, View로 흐르고 사용자 입력이 새 Action을 만든다](./images/pattern-scope-03-flux.svg)
 
-이 패턴들이 실제로 프론트엔드 애플리케이션을 구성하는 데 복잡도를 낮춰 주었는가? 나는 "부분적으로 그렇다"고 답할 수 있다. 애초에 이 패턴들이 해결하려던 복잡성의 종류가 제한적이다. 셋 다 UI 애플리케이션의 구조를 개선하려는 목적은 같지만, 세부적으로 푸는 문제는 다르다. 여기에 React Hooks까지 함께 놓아 보면 이렇다.
+이 패턴들이 실제로 프론트엔드 애플리케이션을 구성하는 데 복잡도를 낮춰 주었는가? 라고 물어본다면 나는 "부분적으로 그렇다"고 답할 수 있다. 애초에 이 패턴들이 해결하려던 복잡성의 종류가 제한적이다. 셋 다 UI 애플리케이션의 구조를 개선하려는 목적은 같지만, 세부적으로 푸는 문제는 다르다. 여기에 React Hooks까지 함께 놓아 보면 이렇다.
 
 | 패턴 | 해결하는 문제 | 자체적으로 해결하지 않는 문제 |
 | --- | --- | --- |
@@ -66,43 +65,57 @@ MVC나 MVVM으로 애플리케이션을 구성하면 보통 이런 과정을 겪
 
 Flux나 React Hooks가 해결하려는 문제도 살펴보자. 이 둘은 보통 상태를 중심에 두고 UI를 다루는 패턴이다. Flux는 데이터 흐름을 단방향으로 만들어 상태의 예측 가능성을 높여 주었다. 하지만 상태를 예측할 수 있다는 것과 비즈니스의 동작을 이해할 수 있다는 것은 서로 다른 문제다.
 
-예를 들어 문서 편집 기능에 다음과 같은 규칙이 있다고 가정해 보자.
+예를 들어 문서를 수정한 뒤 저장하는 흐름에 다음과 같은 규칙이 있다고 가정해 보자.
 
-- 문서를 수정하면 편집 이력이 추가된다.
-- 편집 권한이 없으면 수정할 수 없다.
 - 수정 이후 일정 시간이 지나면 자동 저장한다.
-- 협업 중이라면 다른 사용자에게 변경 사항을 전달한다.
 - 저장에 실패하면 재시도한다.
+- 저장하는 동안 들어온 수정은 저장이 끝난 뒤 다시 저장한다.
 
-이것을 Flux 방식대로 Action Creator, Action, Dispatcher, Store, View로 나누면 데이터 흐름은 일관적일 수 있다. 그런데 개발자가 **문서 수정이라는 하나의 비즈니스 행위를 이해하기 위해 여러 기술적 구성 요소를 탐색해야 하는 상황**이 생긴다. 상태의 변경 과정은 명확해졌지만, 비즈니스의 의미는 오히려 여러 곳으로 흩어진다.
+이것을 Flux 방식대로 Action Creator, Action, Dispatcher, Store, View로 나누면 데이터 흐름은 일관적일 수 있다. 그런데 개발자가 **문서를 수정하고 저장하는 하나의 비즈니스 행위를 이해하기 위해 여러 기술적 구성 요소를 탐색해야 하는 상황**이 생긴다. 상태의 변경 과정은 명확해졌지만, 비즈니스의 의미는 오히려 여러 곳으로 흩어진다.
 
 물론 Flux 계열 라이브러리인 Redux에서도 유스케이스와 도메인 모델을 별도로 구성하면 이런 문제를 줄일 수 있다. 패턴 자체의 필연적인 한계라기보다, Flux 패턴 하나를 애플리케이션 전체의 아키텍처로 정했을 때 생기는 문제라고 본다.
 
 React 개발자는 대부분 상태 중심으로 사고하는 편이다. 코드로 보면 이렇다.
 
 ```ts
+import { saveDocument } from './documentApi';
+
 const [document, setDocument] = useState<EditorDocument>();
 const [isDirty, setIsDirty] = useState(false);
 const [isSaving, setIsSaving] = useState(false);
 
 useEffect(() => {
-  if (isDirty) {
-    saveDocument();
+  if (isDirty && document) {
+    // 다양한 저장 케이스를 작성해야 한다면, 여기서 if 문으로 관리하게 된다.
+    saveDocument(document);
   }
 }, [document, isDirty]);
 ```
 
-문서 상태가 바뀌고, 그 변경을 감지하면 저장이라는 행위를 실행하는 구조다. 이 코드에는 일정 시간을 기다렸다가 저장하는 규칙도, 저장에 실패하면 다시 시도하는 규칙도, 저장하는 동안 들어온 수정을 다시 저장하는 규칙도 없다. 저장이라는 행위가 effect에 흩어지면 이런 규칙을 놓치기 쉽다. 순서로 그려 보면 이렇다.
+문서 상태가 바뀌고, 그 변경을 감지하면 저장이라는 행위를 실행하는 구조다. 이 코드에는 일정 시간을 기다렸다가 저장하는 규칙도, 저장에 실패하면 다시 시도하는 규칙도, 저장하는 동안 들어온 수정을 저장이 끝난 뒤 다시 저장하는 규칙도 없다. 저장이라는 행위가 effect에 흩어지면 이런 규칙을 놓치기 쉽다. 순서로 그려 보면 이렇다.
 
 ![상태 중심 흐름: 사용자 입력, 상태 변경, 상태 변경 감지, 비즈니스 행위 실행](./images/pattern-scope-07-state-driven.svg)
 
-반면 비즈니스 행위를 중심으로 설계하면 이런 인터페이스가 나타난다.
+반면 비즈니스 행위를 중심으로 설계하면 이런 구현이 나타난다.
 
 ```ts
-documentEditor.edit(command);
-documentEditor.undo();
-documentEditor.redo();
-documentEditor.save();
+class DocumentEditor {
+  constructor(
+    private readonly document: EditorDocument,
+    private readonly repository: DocumentRepository,
+    private readonly autoSave: AutoSave,
+  ) {}
+
+  edit(command: EditCommand) {
+    this.document.apply(command);
+    // 기다리기, 재시도, 저장 중 수정은 자동 저장 정책이 맡는다.
+    this.autoSave.schedule(() => this.save());
+  }
+
+  save() {
+    return this.repository.save(this.document);
+  }
+}
 ```
 
 ![행위 중심 흐름: 사용자 입력이 비즈니스 행위를 실행하고, 그 결과로 상태 변경, 이벤트 발행, 후속 작업이 일어난다](./images/pattern-scope-08-behavior-driven.svg)
@@ -132,7 +145,7 @@ documentEditor.save();
 
 지난 글에서 말했듯 예전에는 서버에서 실행한 비즈니스의 결과를 표현하는 것이 프론트엔드의 역할이었다. 그래서 MVC, MVVM, Flux 같은 패턴으로 충분히 해결할 수 있는 범위가 넓었다. 하지만 오늘날의 프론트엔드는 다양한 비즈니스와 상태를 직접 다루는 독립적인 애플리케이션에 가까워졌다. 프론트엔드가 감당해야 하는 비즈니스의 복잡도는 계속 커졌는데, 아키텍처를 바라보는 사고는 여전히 UI 중심에 머물러 있는 것은 아닐까?
 
-## 패턴을 버리지 말고 적용 범위를 다시 정하자
+## 아키텍처 관점을 확장하고 복잡성을 통제해본다면,
 
 그래서 지금 우리가 다루는 아키텍처가 어떤 개념들을 흡수하고 있는지 돌아볼 필요가 있다. 당연하게도 이 모든 아키텍처 패턴과 방법론이 모두 필요하지 않을 수 있다.
 
