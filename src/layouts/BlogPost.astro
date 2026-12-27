@@ -7,10 +7,10 @@ import { CATEGORIES } from '../consts';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage, category, disclaimer } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, category, disclaimer, draft } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} image={heroImage} theme={category}>
+<BaseLayout title={title} description={description} image={heroImage} theme={category} noindex={draft}>
 	<main>
 		<article>
 			{
