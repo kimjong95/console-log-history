@@ -23,9 +23,6 @@ export type Category = keyof typeof CATEGORIES;
 
 export const CATEGORY_KEYS = Object.keys(CATEGORIES) as Category[];
 
-// 홈의 각 카테고리 카드에 미리 보여줄 최신 글 수.
-export const CARD_PREVIEW_COUNT = 3;
-
 // 투자 글에 붙는 고정 면책 문구. 동기화 스크립트가 자동으로 넣는다.
 // 사람이 매번 적는 규칙은 언젠가 빠지므로, 넣는 주체를 스크립트로 옮겼다.
 export const INVEST_DISCLAIMER =

@@ -48,4 +48,11 @@ import { CATEGORIES, CATEGORY_KEYS, SITE_TITLE } from '../consts';
 	nav :global(a.active) {
 		color: var(--fg);
 	}
+	@media (max-width: 768px) {
+		/* 링크마다 44px 높이를 갖고 있어 줄 사이 간격은 더 두지 않는다. */
+		nav,
+		.internal-links {
+			gap: 0 var(--space-1);
+		}
+	}
 </style>

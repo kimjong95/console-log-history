@@ -13,7 +13,7 @@ MVP 발행 경로 구현 완료. `pnpm build` 통과. 커밋은 스캐폴딩(f73
 
 ### 테마 구조
 
-`global.css`의 `:root`에 `--theme-*` 토큰을 두고 `[data-theme="dev"|"invest"]`가 그 값만 덮어쓴다. `BaseLayout.astro`가 `theme` prop으로 `<html data-theme>`을 찍는다. 홈의 카테고리 카드는 카드 자체에 `data-theme`을 걸어 색을 미리 보여준다.
+`global.css`의 `:root`에 `--theme-*` 토큰을 두고 `[data-theme="dev"|"invest"]`가 그 값만 덮어쓴다. `BaseLayout.astro`가 `theme` prop으로 `<html data-theme>`을 찍는다. 홈의 글 목록과 분류 목록은 항목마다 `data-theme`을 걸어 분류 이름의 색을 보여준다.
 
 **한글 폰트 주의:** 템플릿 기본 Atkinson에는 한글 글리프가 없어 한글이 전부 시스템 폰트로 떨어졌다. 지금은 IBM Plex Sans KR(본문·제목) / IBM Plex Mono(dev 라벨) / Noto Serif KR(invest)로 교체했다.
 
@@ -99,7 +99,7 @@ Aino(스칸디나비아 디자인 에이전시)의 시스템을 기반으로 한
 - 토큰의 단일 출처는 `src/styles/global.css`다. 컴포넌트는 값을 직접 쓰지 않는다.
 - **카테고리는 색 한 점으로만 구분한다.** 배경·텍스트는 전부 무채색이고 액센트는 링크·라벨에만 쓴다. 헤더·네비·레이아웃은 공통이다.
 - 별개 사이트로 나누지 않는 이유는 애드센스가 사이트 단위 승인이고, 초기에는 도메인 신뢰도를 한 곳에 모으는 편이 유리하기 때문이다.
-- **Aino의 12px / 1.29 / 0.54px는 UI 라벨(`.ui-text`)에만 쓴다.** 한글 본문은 17px / 1.75 / 자간 0이다. 12px 본문은 한글 장문에서 읽기 어렵다.
+- **UI 라벨(`.ui-text`)은 14px / 1.5 / 자간 0, 한글 본문은 17px / 1.75 / 자간 0이다.** 라벨에 쓰던 Aino의 12px은 읽기 어려워 2026-12-28에 키웠다.
 - 세리프는 쓰지 않는다. 서체는 IBM Plex Sans KR 하나이고 모노는 코드와 라틴 라벨에만 쓴다.
 
 **Obsidian vault 연동: 발행 전용 폴더 방식**

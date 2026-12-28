@@ -21,7 +21,6 @@ const { title, description, pubDate, updatedDate, heroImage, category, disclaime
 				)
 			}
 			<header class="title">
-				<a class="eyebrow ui-text" href={`/${category}/`}>{CATEGORIES[category].label}</a>
 				<h1>{title}</h1>
 				<div class="date ui-text">
 					<FormattedDate date={pubDate} />
@@ -33,6 +32,7 @@ const { title, description, pubDate, updatedDate, heroImage, category, disclaime
 							</span>
 						)
 					}
+					<a class="category" href={`/${category}/`}>{CATEGORIES[category].label}</a>
 				</div>
 			</header>
 			<slot />
@@ -54,17 +54,19 @@ const { title, description, pubDate, updatedDate, heroImage, category, disclaime
 		padding-bottom: var(--space-1);
 		border-bottom: 1px solid var(--fg);
 	}
-	.eyebrow {
-		display: inline-block;
-		color: var(--accent);
-		font-family: var(--font-label);
-		text-decoration: none;
-	}
 	.title h1 {
-		margin: 8px 0;
+		margin: 0 0 12px;
 	}
 	.date {
 		color: var(--muted);
+	}
+	.category {
+		margin-left: 12px;
+		color: var(--accent);
+		text-decoration: none;
+	}
+	.category:hover {
+		text-decoration: underline;
 	}
 	.disclaimer {
 		margin-top: var(--space-3);
