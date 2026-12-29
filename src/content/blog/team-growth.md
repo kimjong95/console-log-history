@@ -162,10 +162,4 @@ Product Engineer는 PM의 PRD와 디자이너의 프로토타입이 나오기 �
 
 우리 팀에는 여전히 좋은 팀원들이 많다. 나보다 역량이 좋은 팀원들도 많다. 그래서 그들이 스스로 의사결정을 잘하게만 한다면 지금보다 더 나은 팀으로 만드는 것도 어렵지 않아 보인다. 그래서 팀원들에게도 말해 왔지만, 내가 없어도 동작하는 팀을 만들어야하고, 아마도 2027년은 내가 없어도 동작하는 팀을 만드는 게 목표가 될 것 같다.
 
-![손으로 쓴 이 글의 초고 1](./images/team-growth-05-handwritten-1.jpg)
-
-![손으로 쓴 이 글의 초고 2](./images/team-growth-06-handwritten-2.jpg)
-
-![손으로 쓴 이 글의 초고 3](./images/team-growth-07-handwritten-3.jpg)
-
-![손으로 쓴 이 글의 초고 4](./images/team-growth-08-handwritten-4.jpg)
+![손으로 쓴 이 글의 초고 네 장](./images/team-growth-05-handwritten.webp)
